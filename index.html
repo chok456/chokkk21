@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>หมากล้อม — Go</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="paperGrain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix in="noise" type="matrix"
+      values="0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0.05 0"/>
+  </filter>
+</svg>
+
+<div class="grain-overlay" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ============ MENU SCREEN ============ -->
+  <section class="screen screen-menu" id="screenMenu">
+    <header class="site-header">
+      <div class="seal" aria-hidden="true"><span>碁</span></div>
+      <h1 class="title">หมากล้อม</h1>
+      <p class="subtitle">เกมกระดานแห่งดินแดนและความเงียบ</p>
+    </header>
+
+    <div class="menu-card">
+      <h2 class="menu-heading">เลือกโหมดการเล่น</h2>
+      <div class="mode-buttons">
+        <button class="mode-btn" id="modeBotBtn" type="button">
+          <span class="mode-icon" aria-hidden="true">🤖</span>
+          <span class="mode-title">เล่นกับบอท</span>
+          <span class="mode-desc">ท้าดวลกับคอมพิวเตอร์ คุณเป็นฝ่ายดำ</span>
+        </button>
+        <button class="mode-btn" id="modeFriendBtn" type="button">
+          <span class="mode-icon" aria-hidden="true">👥</span>
+          <span class="mode-title">เล่นกับเพื่อน</span>
+          <span class="mode-desc">ผลัดกันเดินบนเครื่องเดียวกัน</span>
+        </button>
+      </div>
+
+      <div class="menu-size">
+        <span class="size-label">ขนาดกระดาน</span>
+        <div class="size-buttons" id="menuSizeButtons">
+          <button data-size="9" type="button">9×9</button>
+          <button data-size="13" type="button">13×13</button>
+          <button data-size="19" class="active" type="button">19×19</button>
+        </div>
+      </div>
+
+      <button class="rules-link-btn" id="rulesBtn" type="button">
+        <span aria-hidden="true">📖</span> วิธีเล่น &amp; กติกา
+      </button>
+    </div>
+
+    <footer class="site-footer">
+      <p>กติกาแบบง่าย: ล้อมหมากฝ่ายตรงข้ามให้ไร้ลมหายใจ (liberty) เพื่อจับ ห้ามเดินฆ่าตัวตาย และห้ามเดินซ้ำสภาพกระดานเดิม (ko) — แตะ "วิธีเล่น &amp; กติกา" ด้านบนเพื่ออ่านฉบับเต็ม</p>
+    </footer>
+  </section>
+
+  <!-- ============ RULES SCREEN ============ -->
+  <section class="screen screen-rules hidden" id="screenRules">
+    <header class="game-topbar">
+      <button class="back-btn" id="rulesBackBtn" type="button">← หน้าหลัก</button>
+      <div class="mode-badge">วิธีเล่น &amp; กติกา</div>
+    </header>
+
+    <div class="rules-card">
+      <h2 class="rules-title">🀫 วิธีเล่นหมากล้อม</h2>
+      <p class="rules-intro">หมากล้อม (Go) คือเกมกระดานสองฝ่าย ผลัดกันวางหมากบนจุดตัดของเส้นตาราง เป้าหมายคือมีหมากของตัวเองเหลืออยู่บนกระดาน "มากกว่า" คู่แข่งเมื่อเกมจบ</p>
+
+      <div class="rules-section">
+        <h3>🎯 เป้าหมายของเกม</h3>
+        <p>ฝ่ายดำและฝ่ายขาวผลัดกันวางหมากทีละเม็ด (ดำเดินก่อนเสมอ) เพื่อยึดพื้นที่และจับหมากฝ่ายตรงข้าม เมื่อเกมจบลง (ทั้งสองฝ่ายเดินต่อไม่ได้) จะนับจำนวนหมากที่เหลืออยู่บนกระดานของแต่ละฝ่าย ฝ่ายที่มีหมากเหลือมากกว่าเป็นผู้ชนะ อีกฝ่ายแพ้</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>✋ การวางหมาก</h3>
+        <p>แตะหรือคลิกที่ "จุดตัด" ของเส้นบนกระดาน (ไม่ใช่ในช่องสี่เหลี่ยม) เพื่อวางหมากสีของตัวเอง หมากที่วางแล้วจะไม่เคลื่อนที่อีก เว้นแต่จะถูกจับออกจากกระดาน</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>💨 ลมหายใจ (Liberty) และการจับหมาก</h3>
+        <p>หมากแต่ละเม็ด (หรือกลุ่มหมากสีเดียวกันที่เชื่อมติดกัน) มี "ลมหายใจ" คือจุดว่างที่อยู่ติดกันในแนวตั้ง-แนวนอน หากฝ่ายตรงข้ามล้อมจนไม่เหลือลมหายใจแม้แต่จุดเดียว หมากกลุ่มนั้นจะถูกจับออกจากกระดานทันที</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>🚫 ห้ามเดินฆ่าตัวตาย (Suicide)</h3>
+        <p>ห้ามวางหมากในตำแหน่งที่จะทำให้กลุ่มหมากของตัวเองไม่มีลมหายใจเหลือทันที ยกเว้นว่าการเดินนั้นจับกินหมากฝ่ายตรงข้ามได้พอดี ซึ่งจะทำให้กลุ่มของตัวเองมีลมหายใจกลับมา</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>🔁 กติกาโค (Ko)</h3>
+        <p>ห้ามเดินหมากที่ทำให้สภาพกระดานย้อนกลับไปเหมือนเดิมทุกประการกับก่อนหน้านี้ 1 ตา (มักเกิดตอนจับหมากคืนกันไปมา 1 เม็ด) กติกานี้ป้องกันไม่ให้เกมวนซ้ำไม่จบ ผู้เล่นต้องเดินที่อื่นก่อน 1 ตาแล้วค่อยกลับมาจับคืนได้</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>⏭️ การผ่านตาและจบเกม</h3>
+        <p>หากไม่อยากเดิน (หรือเห็นว่าพื้นที่ลงตัวแล้ว) กดปุ่ม "ผ่าน" ได้ เมื่อทั้งสองฝ่ายผ่านติดต่อกัน (คือเดินต่อไม่ได้ทั้งคู่) เกมจะจบและนับหมากบนกระดานทันที หรือจะกด "ยอมแพ้" เพื่อจบเกมกลางคันก็ได้เช่นกัน นอกจากนี้ถ้าวางหมากจนเต็มกระดานไม่มีจุดว่างเหลือเลย (เดินต่อไม่ได้) เกมจะจบและนับหมากทันทีเช่นกัน</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>🤝 กรณีหมากเท่ากันพอดี</h3>
+        <p>ถ้านับหมากบนกระดานแล้วทั้งสองฝ่ายเท่ากันพอดี จะตัดสินโดยดูฝ่ายที่ "จับหมาก" ฝ่ายตรงข้ามได้มากกว่าตลอดทั้งเกมเป็นผู้ชนะ และถ้าจับได้เท่ากันอีกก็ถือว่าเสมอ</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>🧮 การนับคะแนน</h3>
+        <p>เมื่อเกมจบ ระบบจะนับจำนวนหมาก (เม็ด) ที่เหลืออยู่บนกระดานของฝ่ายดำและฝ่ายขาว ฝ่ายที่มีหมากเหลือบนกระดาน "มากกว่า" เป็นผู้ชนะทันที ส่วนอีกฝ่ายแพ้ — ไม่ต้องคำนวณพื้นที่หรือคอมมิเพิ่มเติม</p>
+      </div>
+
+      <div class="rules-section">
+        <h3>📐 ขนาดกระดาน</h3>
+        <p>เลือกเล่นได้ 3 ขนาด: 9×9 (เร็ว เหมาะกับผู้เริ่มต้น), 13×13 (กลาง) หรือ 19×19 (มาตรฐานการแข่งขัน)</p>
+      </div>
+
+      <button class="btn primary rules-close-btn" id="rulesCloseBtn" type="button">เข้าใจแล้ว กลับหน้าหลัก</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section class="screen screen-game hidden" id="screenGame">
+    <header class="game-topbar">
+      <button class="back-btn" id="backBtn" type="button">← หน้าหลัก</button>
+      <div class="mode-badge" id="modeBadge">เล่นกับบอท</div>
+    </header>
+
+    <main class="layout">
+
+      <section class="board-wrap">
+        <div class="board-frame">
+          <canvas id="board" width="720" height="720" aria-label="กระดานหมากล้อม"></canvas>
+        </div>
+        <p class="hint" id="hint">แตะหรือคลิกที่จุดตัดเพื่อวางหมาก</p>
+      </section>
+
+      <aside class="panel">
+
+        <div class="turn-card" id="turnCard">
+          <div class="turn-row">
+            <span class="stone-icon black" id="turnStoneIcon"></span>
+            <div class="turn-text">
+              <span class="turn-label">ตาของ</span>
+              <span class="turn-player" id="turnPlayer">ดำ</span>
+            </div>
+          </div>
+          <div class="move-count"><span id="moveCount">0</span> ตาที่เดินไปแล้ว</div>
+        </div>
+
+        <div class="captures-card">
+          <div class="capture-row">
+            <span class="stone-icon black small"></span>
+            <span class="capture-label">ดำจับได้</span>
+            <span class="capture-value" id="capturedByBlack">0</span>
+          </div>
+          <div class="capture-row">
+            <span class="stone-icon white small"></span>
+            <span class="capture-label">ขาวจับได้</span>
+            <span class="capture-value" id="capturedByWhite">0</span>
+          </div>
+        </div>
+
+        <div class="size-card">
+          <span class="size-label">ขนาดกระดาน</span>
+          <div class="size-buttons" id="sizeButtons">
+            <button data-size="9" type="button">9×9</button>
+            <button data-size="13" type="button">13×13</button>
+            <button data-size="19" class="active" type="button">19×19</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="passBtn" type="button">ผ่าน</button>
+          <button class="btn" id="undoBtn" type="button">ถอยกลับ</button>
+          <button class="btn" id="newBtn" type="button">เกมใหม่</button>
+          <button class="btn danger" id="resignBtn" type="button">ยอมแพ้</button>
+        </div>
+
+        <button class="sound-toggle" id="muteBtn" aria-pressed="false" type="button">
+          <span id="muteIcon">🔊</span> เสียง
+        </button>
+
+      </aside>
+
+    </main>
+  </section>
+
+  <!-- ============ LOSE / RESULT SCREEN ============ -->
+  <section class="screen screen-lose hidden" id="screenLose">
+    <div class="lose-card" id="loseCard">
+      <div class="lose-icon" id="loseIcon">🏳️</div>
+      <h2 class="lose-title" id="loseTitle">แพ้</h2>
+      <p class="lose-subtitle" id="loseSubtitle">บอทชนะไปในรอบนี้</p>
+      <div class="lose-detail" id="loseDetail"></div>
+      <div class="lose-actions">
+        <button class="btn primary" id="playAgainBtn" type="button">เล่นอีกครั้ง</button>
+        <button class="btn" id="loseMenuBtn" type="button">กลับหน้าหลัก</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
